@@ -47,7 +47,6 @@ class Site:
             "copyright": f"© {sorted(self.feed.posts, key=lambda post: post.date, reverse=True)[0].date.strftime("%Y")} {formatList([author.name for author in self.feed.defaultAuthors]) if self.feed.defaultAuthors else self.feed.name}"
         }
         self.jinjaEnv = Environment(loader=PackageLoader("mergenthaler", "site"))
-        self.notFoundPage = self.jinjaEnv.get_template("404.html").render(**self.jinjaArgs)
 
     def files(self) -> Iterator[tuple[str, str | Path]]:
         posts = sorted(self.feed.posts, key=lambda post: post.date, reverse=True)
@@ -110,3 +109,5 @@ class Site:
                 group=group,
                 authors=[author for author in self.feed.authors if group in author.groups]
             )
+
+        yield "404.html", self.jinjaEnv.get_template("404.html").render(**self.jinjaArgs)

@@ -54,7 +54,7 @@ def serve(location: Path, port: int = 8080, host: str = "0.0.0.0"):
                 file = getFile(subpath+suffix)
 
         if file is None:
-            return site.notFoundPage, 404
+            return getFile("404.html"), 404
         elif isinstance(file, Path):
             return send_file(file), 200, ({"Content-Type": "text/css"} if file.suffix == ".css" else None)
         else:
