@@ -71,39 +71,29 @@ def main():
     subparsers = parser.add_subparsers(dest="command", required=True, help="Available subcommands")
 
     testCommand = subparsers.add_parser("test", help="Validates a Mergenthaler feed's syntax.")
-    testCommand.add_argument("-l", "--location", type=str, help="Path to the feed file or directory containing it to test (default current working dir).")
+    testCommand.add_argument("-l", "--location", type=Path, help="Path to the feed file or directory containing it to test (default current working dir).", default=Path.cwd())
 
     buildCommand = subparsers.add_parser("build", help="Builds a static site from a Mergenthaler feed.")
-    buildCommand.add_argument("-l", "--location", type=str, help="Path to the feed file or directory containing it to build from (default current working dir).")
-    buildCommand.add_argument("-o", "--output", type=str, help="Path to the output directory default subdir \"output\" of current working dir).")
+    buildCommand.add_argument("-l", "--location", type=Path, help="Path to the feed file or directory containing it to build from (default current working dir).", default=Path.cwd())
+    buildCommand.add_argument("-o", "--output", type=Path, help="Path to the output directory (default subdir \"output\" of current working dir).", default=Path.cwd() / "output")
     buildCommand.add_argument("--nodelete", action="store_true", help="Don't delete all existing files in the output directory.")
 
     serveCommand = subparsers.add_parser("serve", help="Serves a Mergenthaler feed that updates when you update the files.")
-    serveCommand.add_argument("-l", "--location", type=str, help="Path to the feed file or directory containing it to serve from (default current working dir).")
+    serveCommand.add_argument("-l", "--location", type=Path, help="Path to the feed file or directory containing it to serve from (default current working dir).", default=Path.cwd())
     serveCommand.add_argument("-p", "--port", type=int, help="Port to listen on (default 8080).", default=8080)
     serveCommand.add_argument("--host", type=str, help="The IP address to bind the server to (default 0.0.0.0).", default="0.0.0.0")
 
     args = parser.parse_args()
 
-    if args.location:
-        inputPath = Path(args.location)
-    else:
-        inputPath = Path.cwd()
-
-    feed = Feed.parse(inputPath)
+    feed = Feed.parse(args.location)
 
     match args.command:
         case "build":
-            if args.output:
-                outputPath = Path(args.output)
-            else:
-                outputPath = Path.cwd() / "output"
-
-            build(feed, outputPath, args.nodelete)
+            build(feed, args.output, args.nodelete)
 
         case "serve":
             print(f"Starting server at {args.host}:{args.port}!")
-            serve(inputPath, args.port, args.host)
+            serve(args.location, args.port, args.host)
 
         case "test":
             print("Successful!")
